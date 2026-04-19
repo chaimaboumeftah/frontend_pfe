@@ -1,0 +1,64 @@
+<section class="auth-shell">
+  <div class="auth-card login-card">
+
+    <div class="auth-card-header">
+      <img src="uib-logo.svg" alt="UIB" />
+      <div>
+        <span class="eyebrow">Connexion</span>
+        <h2>Bienvenue sur UIB</h2>
+      </div>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate autocomplete="off">
+      <label class="field">
+        <span>Email professionnel</span>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="Taper votre email"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+      </label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="error-text">Merci de saisir un email valide.</p>
+      }
+
+      <label class="field">
+        <span>Mot de passe</span>
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          formControlName="password"
+          placeholder="Taper votre mot de passe"
+          autocomplete="new-password"
+        />
+      </label>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="error-text">Le mot de passe doit contenir au moins 8 caracteres.</p>
+      }
+
+      <label class="checkbox show-password">
+        <input type="checkbox" [checked]="showPassword" (change)="showPassword = !showPassword" />
+        <span>Afficher le mot de passe</span>
+      </label>
+
+      <div class="form-row">
+        <a routerLink="/forgot-password">Mot de passe oublie ?</a>
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-banner">{{ errorMessage }}</p>
+      }
+
+      <button class="primary-btn full-width" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <div class="register-box">
+      <span>Vous n'avez pas encore de compte ?</span>
+      <a class="secondary-btn full-width" routerLink="/register">Créer un compte</a>
+    </div>
+
+  </div>
+</section>

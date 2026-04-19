@@ -1,0 +1,281 @@
+<section class="project-deliverable-history-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a
+        class="back-arrow"
+        routerLink="/projects/deliverables"
+        [queryParams]="returnQueryParams"
+        [state]="returnNavigationState"
+        aria-label="Retour a la gestion des livrables"
+      >
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>{{ isDateSnapshotMode ? 'Historique des livrables' : 'Historique du livrable' }}</h1>
+        <p>
+          @if (isDateSnapshotMode) {
+            Consultez l etat complet des livrables du projet a la date selectionnee, avec un indicateur sur ceux modifies ce jour-la.
+          } @else {
+            Consultez le detail des modifications d un livrable de projet, avec les anciens et nouveaux etats.
+          }
+        </p>
+      </div>
+    </div>
+  </article>
+
+  @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <article class="history-card">
+      <p class="loading-copy">Chargement de l historique...</p>
+    </article>
+  } @else if (project()) {
+    <article class="history-card">
+      <div class="project-summary">
+        <div>
+          <span class="eyebrow">Informations du projet</span>
+          <h2>{{ project()!.code }} - {{ project()!.name }}</h2>
+          <p>Chef de projet : {{ project()!.manager }} · Statut : {{ projectStatusLabel(project()!.status) }}</p>
+        </div>
+
+        @if (isDateSnapshotMode) {
+          <div class="summary-grid date-mode-grid">
+            <div>
+              <span>Date consultee</span>
+              <strong>{{ selectedHistoryDate }}</strong>
+            </div>
+            <div>
+              <span>Livrables affiches</span>
+              <strong>{{ deliverableSnapshots().length }}</strong>
+            </div>
+            <div>
+              <span>Livrables modifies</span>
+              <strong>{{ dateHistoryEntries().length }}</strong>
+            </div>
+          </div>
+        } @else if (deliverable()) {
+          <div class="summary-grid">
+            <div>
+              <span>Livrable</span>
+              <strong>{{ deliverable()!.name }}</strong>
+            </div>
+            <div>
+              <span>Type</span>
+              <strong>{{ deliverable()!.type }}</strong>
+            </div>
+            <div>
+              <span>Phase</span>
+              <strong>{{ phaseLabel(deliverable()!.phase) }}</strong>
+            </div>
+            <div>
+              <span>Obligatoire</span>
+              <strong>{{ requiredLabel(deliverable()!.required) }}</strong>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (isDateSnapshotMode) {
+        <div class="history-section">
+          <div class="section-head">
+            <div>
+              <h2>Etat des livrables au {{ selectedHistoryDate }}</h2>
+              <p class="section-copy">
+                La liste ci-dessous reprend tous les livrables du projet a cette date, avec un marqueur sur ceux modifies ce jour-la.
+              </p>
+            </div>
+            <div class="export-menu" [class.open]="isExportMenuOpen()">
+              <button
+                class="export-button"
+                type="button"
+                (click)="toggleExportMenu()"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="isExportMenuOpen()">
+                Exporter
+                <span class="export-caret" aria-hidden="true"></span>
+              </button>
+
+              @if (isExportMenuOpen()) {
+                <div class="export-dropdown" role="menu">
+                  <button type="button" role="menuitem" class="export-option" (click)="exportSnapshotAsPdf()">
+                    Exporter en PDF
+                  </button>
+                  <button type="button" role="menuitem" class="export-option" (click)="exportSnapshotAsExcel()">
+                    Exporter en Excel
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (snapshotGroups().length) {
+            <div class="snapshot-groups">
+              @for (group of snapshotGroups(); track group.phase) {
+                <section class="phase-card">
+                  <div class="phase-head">
+                    <h3>{{ phaseLabel(group.phase) }}</h3>
+                    <span>{{ group.items.length }} livrable(s)</span>
+                  </div>
+
+                  <div class="snapshot-list">
+                    @for (item of group.items; track item.deliverable.id) {
+                      <article class="snapshot-row" [class.snapshot-row--changed]="item.changedOnSelectedDate">
+                        <div class="deliverable-name-cell snapshot-main">
+                          <strong>{{ item.deliverable.name }}</strong>
+                          <p>{{ item.deliverable.type }} · Obligatoire : {{ requiredLabel(item.deliverable.required) }}</p>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail">
+                          <span class="detail-heading">Statut</span>
+                          <span class="status-pill compact-pill" [class]="deliverableStatusClass(item.status)">
+                            {{ deliverableStatusLabel(item.status) }}
+                          </span>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail snapshot-detail--comment">
+                          <span class="detail-heading">Commentaire</span>
+                          <strong>{{ item.comment || 'Aucun commentaire' }}</strong>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail snapshot-detail--dates">
+                          <span class="detail-heading">Dates</span>
+                          <strong>Prevue : {{ item.plannedDate || 'Non renseignee' }}</strong>
+                          <strong>Realisation : {{ item.completionDate || 'Non renseignee' }}</strong>
+                        </div>
+
+                        @if (item.changedOnSelectedDate) {
+                          <div class="deliverable-detail-cell deliverable-action-cell snapshot-flag-cell">
+                            <button class="change-indicator" type="button" (click)="scrollToDateHistory()">
+                              Modifie le {{ selectedHistoryDate }}
+                            </button>
+                          </div>
+                        }
+                      </article>
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+          } @else {
+            <div class="empty-panel">
+              <p>Aucun livrable n a ete trouve pour ce projet.</p>
+            </div>
+          }
+        </div>
+
+        <div class="history-section" id="date-history-section">
+          <div class="section-head">
+            <h2 class="history-date-title">Modifications du {{ selectedHistoryDate }}</h2>
+            <span>{{ dateHistoryEntries().length }} modification(s)</span>
+          </div>
+
+          @if (dateHistoryEntries().length) {
+            <div class="snapshot-groups history-groups">
+              @for (group of dateHistoryGroups(); track group.phase) {
+                <section class="phase-card">
+                  <div class="phase-head">
+                    <h3>{{ phaseLabel(group.phase) }}</h3>
+                    <span>{{ group.items.length }} modification(s)</span>
+                  </div>
+
+                  <div class="snapshot-list">
+                    @for (entry of group.items; track entry.deliverableName + '-' + entry.updatedAt + '-' + entry.nextStatus) {
+                      <article class="snapshot-row history-row">
+                        <div class="deliverable-name-cell snapshot-main">
+                          <strong>{{ entry.deliverableName }}</strong>
+                          <p>{{ entry.deliverableType }} · Obligatoire : {{ requiredLabel(entry.deliverableRequired) }}</p>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail">
+                          <span class="detail-heading">Statut</span>
+                          <strong>{{ deliverableStatusLabel(entry.previousStatus) }} → {{ deliverableStatusLabel(entry.nextStatus) }}</strong>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail snapshot-detail--comment">
+                          <span class="detail-heading">Commentaire</span>
+                          <strong>Ancien : {{ entry.previousComment || 'Aucun commentaire' }}</strong>
+                          <strong>Nouveau : {{ entry.nextComment || 'Aucun commentaire' }}</strong>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail snapshot-detail--dates">
+                          <span class="detail-heading">Dates</span>
+                          <strong>Prevue : {{ entry.previousPlannedDate || 'Non renseignee' }} → {{ entry.nextPlannedDate || 'Non renseignee' }}</strong>
+                          <strong>Realisation : {{ entry.previousCompletionDate || 'Non renseignee' }} → {{ entry.nextCompletionDate || 'Non renseignee' }}</strong>
+                        </div>
+
+                        <div class="deliverable-detail-cell snapshot-detail history-meta-cell">
+                          <span class="detail-heading">Modification</span>
+                          <strong>{{ entry.updatedAt || 'Non disponible' }}</strong>
+                          <strong>{{ entry.updatedBy || 'Non renseigne' }}</strong>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+          } @else {
+            <div class="empty-panel">
+              <p>Aucune modification n a ete enregistree a cette date.</p>
+            </div>
+          }
+        </div>
+      } @else if (deliverable()) {
+        <div class="history-section">
+          <div class="section-head">
+            <h2>Historique des modifications</h2>
+            <span>{{ historyEntries().length }} modification(s)</span>
+          </div>
+
+          @if (historyEntries().length) {
+            <div class="history-table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Ancien statut</th>
+                    <th>Nouveau statut</th>
+                    <th>Ancien commentaire</th>
+                    <th>Nouveau commentaire</th>
+                    <th>Ancienne date prevue</th>
+                    <th>Nouvelle date prevue</th>
+                    <th>Ancienne date realisation</th>
+                    <th>Nouvelle date realisation</th>
+                    <th>Date modification</th>
+                    <th>Modifie par</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entry of historyEntries(); track entry.updatedAt + '-' + entry.nextStatus) {
+                    <tr>
+                      <td>{{ deliverableStatusLabel(entry.previousStatus) }}</td>
+                      <td>{{ deliverableStatusLabel(entry.nextStatus) }}</td>
+                      <td>{{ entry.previousComment || 'Aucun commentaire' }}</td>
+                      <td>{{ entry.nextComment || 'Aucun commentaire' }}</td>
+                      <td>{{ entry.previousPlannedDate || 'Non renseignee' }}</td>
+                      <td>{{ entry.nextPlannedDate || 'Non renseignee' }}</td>
+                      <td>{{ entry.previousCompletionDate || 'Non renseignee' }}</td>
+                      <td>{{ entry.nextCompletionDate || 'Non renseignee' }}</td>
+                      <td>{{ entry.updatedAt || 'Non disponible' }}</td>
+                      <td>{{ entry.updatedBy || 'Non renseigne' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty-panel">
+              <p>Aucune modification n a encore ete enregistree pour ce livrable.</p>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-panel">
+          <p>Livrable introuvable.</p>
+        </div>
+      }
+    </article>
+  }
+</section>

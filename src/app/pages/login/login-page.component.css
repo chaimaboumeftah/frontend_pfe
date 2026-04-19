@@ -1,0 +1,60 @@
+.login-card {
+  max-width: 560px;
+  margin-inline: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(17, 17, 17, 0.03), transparent 32%);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.95rem;
+}
+
+.form-row a {
+  color: var(--uib-accent-2);
+  text-decoration: none;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--uib-muted);
+}
+
+.show-password {
+  margin-bottom: 1rem;
+}
+
+.checkbox input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--uib-accent);
+}
+
+.register-box {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.25rem;
+  color: var(--uib-muted);
+}
+
+
+@media (max-width: 640px) {
+  .form-row {
+    flex-direction: column;
+    align-items: end;
+  }
+}

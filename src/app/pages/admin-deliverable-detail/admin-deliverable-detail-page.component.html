@@ -1,0 +1,64 @@
+<section class="detail-page">
+  <article class="detail-card">
+    <div class="header-top">
+      <button type="button" class="back-arrow" (click)="goBack()" aria-label="Page precedente">
+        &larr;
+      </button>
+
+      <div class="header-main">
+        <span class="eyebrow">Administration</span>
+        <h1>Detail du livrable</h1>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    @if (isLoading()) {
+      <article class="content-card">
+        <p class="empty-state">Chargement du livrable...</p>
+      </article>
+    } @else if (deliverable()) {
+      <article class="content-card">
+        <div class="section-head">
+          <div>
+            <h2>{{ deliverable()!.name }}</h2>
+            <p>Consultez ici toutes les informations du livrable configure.</p>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="primary-btn" (click)="startEdit()">Modifier</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="info-item">
+            <span>ID</span>
+            <strong>{{ deliverable()!.id }}</strong>
+          </div>
+          <div class="info-item">
+            <span>Type</span>
+            <strong>{{ typeLabel(deliverable()!.type) }}</strong>
+          </div>
+          <div class="info-item">
+            <span>Phase</span>
+            <strong>{{ phaseLabel(deliverable()!.phase) }}</strong>
+          </div>
+          <div class="info-item">
+            <span>Realiser</span>
+            <strong>{{ requirementLabel(deliverable()!.required) }}</strong>
+          </div>
+          <div class="info-item full-span">
+            <span>Description</span>
+            <p>{{ deliverable()!.description || 'Aucune description renseignee.' }}</p>
+          </div>
+        </div>
+      </article>
+    } @else {
+      <article class="content-card">
+        <p class="empty-state">Aucun livrable disponible.</p>
+      </article>
+    }
+  </article>
+</section>

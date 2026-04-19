@@ -1,0 +1,284 @@
+<section class="project-detail-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/projects" aria-label="Retour a la liste des projets">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div class="header-main">
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>{{ project()?.name }}</h1>
+        <p>{{ project()?.summary }}</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="ghost-btn action-btn" [routerLink]="['/projects', project()?.id, 'edit']">Modifier</a>
+      @if (project()?.status === 'SUSPENDU') {
+        <button
+          type="button"
+          class="secondary-btn action-btn"
+          (click)="resumeProject()"
+          [disabled]="isUpdating()">
+          Remettre en cours
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="secondary-btn action-btn"
+          (click)="suspendProject()"
+          [disabled]="project()?.status !== 'EN_COURS' || isUpdating()">
+          Suspendre
+        </button>
+      }
+      <div class="export-menu" [class.open]="isExportMenuOpen()">
+        <button
+          type="button"
+          class="action-btn export-trigger"
+          (click)="toggleExportMenu()"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="isExportMenuOpen()">
+          Exporter
+          <span class="export-caret" aria-hidden="true"></span>
+        </button>
+
+        @if (isExportMenuOpen()) {
+          <div class="export-dropdown" role="menu">
+            <button type="button" role="menuitem" class="export-option" (click)="exportProjectAsPdf()">
+              Exporter en PDF
+            </button>
+            <button type="button" role="menuitem" class="export-option" (click)="exportProjectAsExcel()">
+              Exporter en Excel
+            </button>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="primary-btn action-btn"
+        (click)="closeProject()"
+        [disabled]="project()?.status === 'TERMINE' || isUpdating()">
+        Cloturer
+      </button>
+    </div>
+  </article>
+
+  @if (feedback()) {
+    <p class="success-banner">{{ feedback() }}</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <article class="detail-card">
+      <p>Chargement du projet...</p>
+    </article>
+  }
+
+  @if (project(); as currentProject) {
+    <article class="detail-sheet">
+      <div class="sheet-head">
+        <div class="sheet-head-main">
+          <span class="eyebrow">Apercu</span>
+          <h2>{{ currentProject.name }}</h2>
+          @if (currentProject.summary) {
+            <p class="sheet-head-copy">{{ currentProject.summary }}</p>
+          }
+        </div>
+      </div>
+      <section class="sheet-section">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Projet</div>
+          <div class="section-main">
+            <div class="project-info-grid">
+              <div class="project-info-item">
+                <span>Identifiant</span>
+                <strong>{{ currentProject.id }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Nom du projet</span>
+                <strong>{{ currentProject.name }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Chef de projet</span>
+                <strong>{{ currentProject.manager }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Type de projet</span>
+                <strong>{{ currentProject.campaignNature || 'Non renseigne' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Filiale concernee</span>
+                <strong>{{ currentProject.branchConcerned || 'Non renseignee' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Projet local/regional/siege</span>
+                <strong>{{ currentProject.projectScope || 'Non renseigne' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Phase projet</span>
+                <strong>{{ currentProject.projectPhase || 'Non renseignee' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Date de debut</span>
+                <strong>{{ currentProject.startDate || 'Non renseignee' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Date de fin</span>
+                <strong>{{ currentProject.targetDate || 'Non renseignee' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Statut du projet</span>
+                <strong>{{ statusLabel(currentProject.status) }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Derniere mise a jour</span>
+                <strong>{{ currentProject.updatedAt || 'Non disponible' }}</strong>
+              </div>
+              <div class="project-info-item">
+                <span>Score global livrables</span>
+                @if (deliverablesScoreLoading()) {
+                  <strong>Chargement...</strong>
+                } @else if (deliverablesScore(); as score) {
+                  <div class="project-score-inline">
+                    <strong>{{ score.scoreGlobal }} %</strong>
+                    <span class="score-badge project-score-badge" [class]="scoreLevelClass(score.niveauGlobal)">
+                      {{ scoreLevelLabel(score.niveauGlobal) }}
+                    </span>
+                  </div>
+                } @else {
+                  <strong>Non disponible</strong>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Score</div>
+          <div class="section-main">
+            @if (deliverablesScoreError()) {
+              <p class="error-banner score-error-banner">{{ deliverablesScoreError() }}</p>
+            }
+
+            @if (deliverablesScore(); as score) {
+              <div class="score-thresholds">
+                <span>Seuil conforme : {{ score.seuilConforme }}%</span>
+                <span>Seuil a surveiller : {{ score.seuilASurveiller }}%</span>
+                <span>Seuil critique : {{ score.seuilCritique }}%</span>
+              </div>
+
+              <aside class="score-reference-card">
+                <strong>Repere</strong>
+                <div class="score-reference-list">
+                  @for (rule of scoreRules; track rule) {
+                    <p>{{ rule }}</p>
+                  }
+                </div>
+              </aside>
+
+              <div class="score-table-wrap">
+                <table class="score-table">
+                  <thead>
+                    <tr>
+                      <th>Phase</th>
+                      <th>Total</th>
+                      <th>Oui</th>
+                      <th>Non</th>
+                      <th>SO</th>
+                      <th>Evaluables</th>
+                      <th>Score</th>
+                      <th>Niveau</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (phaseScore of score.scoresParPhase; track phaseScore.phase) {
+                      <tr>
+                        <td>{{ phaseLabel(phaseScore.phase) }}</td>
+                        <td>{{ phaseScore.totalLivrables }}</td>
+                        <td>{{ phaseScore.totalOui }}</td>
+                        <td>{{ phaseScore.totalNon }}</td>
+                        <td>{{ phaseScore.totalSo }}</td>
+                        <td>{{ phaseScore.totalEvaluables }}</td>
+                        <td>{{ phaseScore.score }} %</td>
+                        <td>
+                          <span class="score-badge" [class]="scoreLevelClass(phaseScore.niveau)">
+                            {{ scoreLevelLabel(phaseScore.niveau) }}
+                          </span>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="8">Aucun score par phase disponible.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Livrables</div>
+          <div class="section-main">
+            @if (deliverablesError()) {
+              <p class="error-banner">{{ deliverablesError() }}</p>
+            }
+
+            @if (deliverablesLoading()) {
+              <p class="section-loading">Chargement des livrables...</p>
+            } @else {
+              @for (group of deliverableGroups(); track group.phase) {
+                <div class="phase-block">
+                  <div class="phase-head">
+                    <span class="phase-title">{{ phaseLabel(group.phase) }}</span>
+                    <span class="phase-count">{{ group.items.length }} livrable(s)</span>
+                  </div>
+
+                  <div class="deliverables-stack">
+                    @for (deliverable of group.items; track deliverable.id) {
+                      <article class="deliverable-row">
+                        <div class="deliverable-name-cell">
+                          <h3>{{ deliverable.name }}</h3>
+                          <p>{{ deliverable.type }} | Obligatoire : {{ requiredLabel(deliverable.required) }}</p>
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Statut</span>
+                          <span class="status-pill compact-pill" [class]="deliverableStatusClass(deliverable.status)">
+                            {{ deliverableStatusLabel(deliverable.status) }}
+                          </span>
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Commentaire</span>
+                          <p>{{ deliverable.comment || 'Aucun commentaire renseigne.' }}</p>
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Historique rapide</span>
+                          <p>Maj : {{ deliverable.updatedAt || 'Non disponible' }}</p>
+                          <p>Etat : {{ deliverableStatusLabel(deliverable.status) }}</p>
+                        </div>
+                      </article>
+                    } @empty {
+                      <div class="empty-state">Aucun livrable pour cette phase.</div>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-panel">Aucun livrable rattache a ce projet.</div>
+              }
+            }
+          </div>
+        </div>
+      </section>
+
+    </article>
+  }
+</section>

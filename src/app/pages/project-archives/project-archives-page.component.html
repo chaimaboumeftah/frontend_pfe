@@ -1,0 +1,73 @@
+<section class="projects-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/projects" aria-label="Retour aux projets">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Archives des projets</h1>
+        <p>Retrouvez ici les projets clotures et conserves pour consultation.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="table-card">
+    <div class="section-head">
+      <h2>Archives</h2>
+      <span>{{ archivedProjects().length }} archive(s)</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Projet</th>
+            <th>Type de projet</th>
+            <th>Filiale</th>
+            <th>Chef de projet</th>
+            <th>Phase</th>
+            <th>Modification</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="8" class="empty-state">Chargement des archives...</td>
+            </tr>
+          } @else {
+            @for (project of archivedProjects(); track project.id) {
+              <tr>
+                <td>
+                  <strong>{{ project.name }}</strong>
+                  <span class="sub-copy">Projet #{{ project.id }}</span>
+                </td>
+                <td>{{ project.campaignNature || 'Non renseigne' }}</td>
+                <td>{{ project.branchConcerned || 'Non renseignee' }}</td>
+                <td>{{ project.manager }}</td>
+                <td>{{ project.projectPhase || 'Non renseignee' }}</td>
+                <td>{{ project.updatedAt || 'Non renseignee' }}</td>
+                <td>
+                  <span class="status-pill closed">Cloture</span>
+                </td>
+                <td>
+                  <button type="button" class="ghost-btn action-btn" (click)="viewProject(project.id)">Voir detail</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">Aucun projet archive pour le moment.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,102 @@
+<section class="create-page">
+  <article class="create-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Modifier un utilisateur</h1>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <form [formGroup]="userForm" class="editor-grid" (ngSubmit)="saveUser()" autocomplete="off">
+      <input class="autofill-decoy" type="text" name="fake-user" autocomplete="username" tabindex="-1" />
+      <input class="autofill-decoy" type="password" name="fake-password" autocomplete="current-password" tabindex="-1" />
+
+      <div class="field-stack">
+        <label class="field">
+          <span>Nom complet</span>
+          <input type="text" formControlName="fullName" placeholder="Nom et prenom" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="field-stack">
+        <label class="field">
+          <span>Email</span>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="nom@uib.tn"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+
+      <div class="field-stack">
+        <label class="field">
+          <span>Role</span>
+          <input type="text" formControlName="role" placeholder="Admin ou chef de projet" autocomplete="off" />
+        </label>
+        @if (userForm.get('role')?.touched && userForm.get('role')?.hasError('required')) {
+          <p class="error-text">Le role est obligatoire.</p>
+        }
+        @if (userForm.get('role')?.touched && userForm.get('role')?.hasError('minlength')) {
+          <p class="error-text">Le role doit contenir au moins 2 caracteres.</p>
+        }
+      </div>
+
+      <div class="field-stack">
+        <label class="field">
+          <span>Statut</span>
+          <select formControlName="status">
+            <option value="ACTIVE">Actif</option>
+            <option value="INACTIVE">Inactif</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-stack">
+        <label class="field">
+          <span>Departement</span>
+          <input type="text" formControlName="department" placeholder="Direction ou departement" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="field-stack field-stack--password">
+        <label class="field">
+          <span>Mot de passe</span>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Laisser vide pour conserver le mot de passe actuel"
+            autocomplete="new-password"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </label>
+        <p class="hint-text password-hint">
+          8 caracteres minimum, avec majuscule, minuscule, chiffre et caractere special.
+        </p>
+        @if (userForm.get('password')?.touched && userForm.get('password')?.hasError('minlength')) {
+          <p class="error-text">Le mot de passe doit contenir au moins 8 caracteres.</p>
+        }
+        @if (userForm.get('password')?.touched && userForm.get('password')?.hasError('pattern')) {
+          <p class="error-text">
+            Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractere special.
+          </p>
+        }
+      </div>
+
+      <div class="form-actions">
+        <a class="secondary-btn" routerLink="/admin/users">Annuler</a>
+        <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </article>
+</section>

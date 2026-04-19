@@ -1,0 +1,112 @@
+<section class="dashboard-grid">
+  <article class="hero-card">
+    <span class="eyebrow">{{ isAdmin() ? 'Espace administrateur' : 'Tableau de bord' }}</span>
+    <h1>Bonjour {{ user()?.fullName }}</h1>
+
+    @if (isAdmin()) {
+      <p>
+        Supervisez les comptes, gardez un oeil sur l'activite des profils et accedez
+        aussi aux modules de pilotage et de suivi des projets.
+      </p>
+    } @else {
+      <p>
+        Suivez vos projets, ouvrez un nouveau dossier de pilotage et accedez rapidement
+        aux actions principales de gestion.
+      </p>
+    }
+
+    <div class="hero-actions">
+      @if (isAdmin()) {
+        <a class="primary-btn" routerLink="/admin/users">Gerer les utilisateurs</a>
+        <a class="secondary-btn" routerLink="/projects">Voir les projets</a>
+        <a class="secondary-btn" routerLink="/projects/deliverables">Livrables des projets</a>
+        <a class="secondary-btn" routerLink="/forgot-password">Parcours mot de passe</a>
+      } @else {
+        <a class="primary-btn" routerLink="/projects">Voir les projets</a>
+        <a class="secondary-btn" routerLink="/projects/new">Creer un projet</a>
+      }
+    </div>
+  </article>
+
+  @if (isAdmin()) {
+    <article class="panel stat-panel">
+      <span>Utilisateurs</span>
+      <strong>{{ adminStats().totalUsers }}</strong>
+      <p>Comptes actuellement disponibles dans l'espace d'administration.</p>
+    </article>
+
+    <article class="panel stat-panel">
+      <span>Actifs</span>
+      <strong>{{ adminStats().activeUsers }}</strong>
+      <p>Profils en activite avec acces autorise a la plateforme.</p>
+    </article>
+
+    <article class="panel stat-panel">
+      <span>Administrateurs</span>
+      <strong>{{ adminStats().admins }}</strong>
+      <p>Comptes disposant des droits complets de gouvernance.</p>
+    </article>
+  }
+
+  <article class="panel">
+    <h2>Profil connecte</h2>
+    <dl class="details">
+      <div>
+        <dt>Role</dt>
+        <dd>{{ user()?.role === 'ADMIN' ? 'Administrateur' : 'Chef de projet' }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ user()?.email }}</dd>
+      </div>
+      <div>
+        <dt>Departement</dt>
+        <dd>{{ user()?.department }}</dd>
+      </div>
+      <div>
+        <dt>Etat session</dt>
+        <dd>JWT mock actif</dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="panel">
+    @if (isAdmin()) {
+      <h2>Acces rapides</h2>
+      <ul class="feature-list">
+        <li>Creer un nouvel utilisateur depuis le module admin</li>
+        <li>Modifier un role ou un departement en quelques clics</li>
+        <li>Activer, desactiver ou supprimer un compte localement</li>
+        <li>Acceder aussi a l espace projets et au suivi des livrables</li>
+      </ul>
+    } @else {
+      <h2>Gestion des projets</h2>
+      <ul class="feature-list">
+        <li>Consulter la liste complete des projets</li>
+        <li>Creer un nouveau projet de pilotage</li>
+        <li>Visualiser les details de chaque projet</li>
+        <li>Suspendre ou cloturer un projet depuis sa fiche</li>
+      </ul>
+    }
+  </article>
+
+  @if (isAdmin()) {
+    <article class="panel spotlight-panel">
+      <h2>Profils recents</h2>
+      <div class="spotlight-list">
+        @for (user of adminHighlights(); track user.id) {
+          <div class="spotlight-item">
+            <strong>{{ user.fullName }}</strong>
+            <span>{{ user.email }}</span>
+            <small>
+              {{ user.role === 'ADMIN' ? 'Administrateur' : 'Chef de projet' }} -
+              {{ user.status === 'ACTIVE' ? 'Actif' : 'Inactif' }}
+            </small>
+          </div>
+        } @empty {
+          <p class="feature-list">Aucun profil disponible pour le moment.</p>
+        }
+      </div>
+    </article>
+  }
+</section>

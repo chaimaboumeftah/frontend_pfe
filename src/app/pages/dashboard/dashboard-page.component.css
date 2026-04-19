@@ -1,0 +1,98 @@
+.dashboard-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hero-card,
+.panel {
+  padding: 1rem;
+}
+
+.hero-card {
+  grid-column: 1 / -1;
+}
+
+.hero-card h1,
+.panel h2 {
+  margin: 0.35rem 0 0.85rem;
+  font-family: var(--font-display);
+}
+
+.hero-card p,
+.panel p,
+.details dt,
+.feature-list {
+  color: var(--uib-muted);
+}
+
+.stat-panel span,
+.spotlight-item span,
+.spotlight-item small {
+  color: var(--uib-muted);
+}
+
+.stat-panel strong {
+  display: block;
+  margin: 0.45rem 0 0.35rem;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 0.95;
+  font-family: var(--font-display);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-top: 1.35rem;
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.details div {
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(161, 30, 40, 0.1);
+}
+
+.details dd {
+  margin: 0.25rem 0 0;
+  color: var(--uib-text);
+}
+
+.feature-list {
+  padding-left: 1.1rem;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.spotlight-panel {
+  grid-column: span 2;
+}
+
+.spotlight-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.spotlight-item {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.05rem;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(247, 247, 248, 0.92));
+  border: 1px solid rgba(198, 7, 26, 0.12);
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spotlight-panel {
+    grid-column: auto;
+  }
+}

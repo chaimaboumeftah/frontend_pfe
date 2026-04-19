@@ -1,0 +1,47 @@
+<section class="committees-page">
+  <article class="page-header">
+    <div>
+      <div class="header-top">
+        <a class="back-arrow" routerLink="/admin/settings" aria-label="Retour au parametrage">
+          <span aria-hidden="true">←</span>
+        </a>
+        <span class="eyebrow">Administration</span>
+      </div>
+      <h1>Parametrage des comites</h1>
+      <p>
+        Definissez simplement la frequence du COPRO et du COPIL pour cadrer le rythme
+        de gouvernance des projets.
+      </p>
+    </div>
+  </article>
+
+  <article class="form-card">
+    @if (feedback) {
+      <p class="success-banner">{{ feedback }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <form [formGroup]="committeesForm" class="editor-grid" (ngSubmit)="saveConfiguration()">
+      <label class="field">
+        <span>Frequence COPRO</span>
+        <input type="number" min="1" formControlName="coproFrequency" />
+        <small>Tous les combien de jours le COPRO doit etre organise.</small>
+      </label>
+
+      <label class="field">
+        <span>Frequence COPIL</span>
+        <input type="number" min="1" formControlName="copilFrequency" />
+        <small>Tous les combien de jours le COPIL doit etre organise.</small>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </article>
+</section>

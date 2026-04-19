@@ -1,0 +1,123 @@
+<section class="projects-page">
+  <article class="filters-card">
+    <div class="filters-card-head">
+      <div class="hero-copy">
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Liste des projets</h1>
+        <p>
+          Suivez le portefeuille projets, accedez aux details et ouvrez rapidement un nouveau projet.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="primary-btn" (click)="createProject()">Creer un projet</button>
+      </div>
+    </div>
+
+    <form [formGroup]="filtersForm" class="filters-grid">
+      <label class="field">
+        <span>Recherche</span>
+        <input type="text" formControlName="search" placeholder="Nom, code ou nature de campagne" />
+      </label>
+
+      <label class="field">
+        <span>Statut</span>
+        <select formControlName="status">
+          <option value="ALL">Tous</option>
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
+      </label>
+    </form>
+  </article>
+
+  <article class="stats-card">
+    <section class="stats-grid">
+      <article class="stat-card stat-card-total">
+        <span>Total</span>
+        <strong>{{ stats().total }}</strong>
+        <p>Projets visibles dans l'espace de pilotage</p>
+      </article>
+      <article class="stat-card stat-card-active">
+        <span>En cours</span>
+        <strong>{{ stats().active }}</strong>
+        <p>Projets actuellement actifs</p>
+      </article>
+      <article class="stat-card stat-card-suspended">
+        <span>Suspendus</span>
+        <strong>{{ stats().suspended }}</strong>
+        <p>Projets temporairement arretes</p>
+      </article>
+      <article class="stat-card stat-card-closed">
+        <span>Clotures</span>
+        <strong>{{ stats().closed }}</strong>
+        <p>Projets termines et archivables</p>
+      </article>
+    </section>
+  </article>
+
+  <article class="table-card">
+    <div class="section-head">
+      <h2>Portefeuille projets</h2>
+      <span>{{ projects().length }} resultat(s)</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Projet</th>
+            <th>Nature</th>
+            <th>Chef de projet</th>
+            <th>Echeance</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="6" class="empty-state">Chargement des projets...</td>
+            </tr>
+          } @else {
+            @for (project of projects(); track project.id) {
+              <tr>
+                <td>
+                  <strong>{{ project.name }}</strong>
+                  <span class="sub-copy">{{ project.code }}</span>
+                </td>
+                <td>{{ project.campaignNature }}</td>
+                <td>{{ project.manager }}</td>
+                <td>{{ project.targetDate }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.suspended]="project.status === 'SUSPENDU'"
+                    [class.closed]="project.status === 'TERMINE'">
+                    {{ statusLabel(project.status) }}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="ghost-btn action-btn" (click)="viewProject(project)">Voir detail</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">Aucun projet disponible pour le moment.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="portfolio-actions">
+      <a class="ghost-btn action-btn" routerLink="/projects/archive">Archives des projets</a>
+    </div>
+  </article>
+</section>

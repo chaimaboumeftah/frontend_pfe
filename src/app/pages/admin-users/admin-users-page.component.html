@@ -1,0 +1,161 @@
+<section class="users-page">
+  <article class="filters-card">
+    <div class="filters-card-head">
+      <div class="hero-copy">
+        <span class="eyebrow">Administration</span>
+        <h1>Gestion des utilisateurs</h1>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="primary-btn" (click)="startCreate()">Ajouter un utilisateur</button>
+      </div>
+    </div>
+
+    <form [formGroup]="filtersForm" class="filters-grid">
+      <label class="field">
+        <span>Recherche</span>
+        <input type="text" formControlName="search" placeholder="Nom, email ou departement" />
+      </label>
+
+      <label class="field">
+        <span>Role</span>
+        <input type="text" formControlName="role" placeholder="Admin ou chef de projet" />
+      </label>
+
+      <label class="field">
+        <span>Statut</span>
+        <select formControlName="status">
+          <option value="ALL">Tous</option>
+          <option value="ACTIVE">Actif</option>
+          <option value="INACTIVE">Inactif</option>
+        </select>
+      </label>
+    </form>
+  </article>
+
+  <section class="stats-grid">
+    <article class="stat-card stat-card-total">
+      <span>Total</span>
+      <strong>{{ stats().total }}</strong>
+      <p>Comptes visibles</p>
+    </article>
+    <article class="stat-card stat-card-active">
+      <span>Actifs</span>
+      <strong>{{ stats().active }}</strong>
+      <p>Utilisateurs actuellement operationnels</p>
+    </article>
+    <article class="stat-card stat-card-admin">
+      <span>Admins</span>
+      <strong>{{ stats().admins }}</strong>
+      <p>Profils avec privileges d'administration</p>
+    </article>
+    <article class="stat-card stat-card-inactive">
+      <span>Inactifs</span>
+      <strong>{{ stats().inactive }}</strong>
+      <p>Comptes desactives ou temporairement bloques</p>
+    </article>
+  </section>
+
+  @if (feedback) {
+    <p class="success-banner">{{ feedback }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-banner">{{ errorMessage }}</p>
+  }
+
+  <div class="users-layout">
+    <div class="content-stack">
+      <article class="table-card">
+        <div class="table-head">
+          <h2>Liste des comptes</h2>
+          <span>{{ users().length }} resultat(s)</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Role</th>
+                <th>Statut</th>
+                <th>Departement</th>
+                <th>Derniere connexion</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td>
+                    <strong>{{ user.fullName }}</strong>
+                    <span>{{ user.email }}</span>
+                  </td>
+                  <td>{{ user.role === 'ADMIN' ? 'Administrateur' : 'Chef de projet' }}</td>
+                  <td>
+                    <span class="status-pill" [class.inactive]="user.status === 'INACTIVE'">
+                      {{ user.status === 'ACTIVE' ? 'Actif' : 'Inactif' }}
+                    </span>
+                  </td>
+                  <td>{{ user.department }}</td>
+                  <td>{{ user.lastLogin }}</td>
+                  <td class="actions">
+                    <div class="action-row">
+                      <button type="button" class="ghost-btn action-btn" (click)="startEdit(user)">
+                        Modifier
+                      </button>
+                      <button type="button" class="danger-btn action-btn delete-btn" (click)="requestDelete(user)">
+                        Supprimer
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-state">Aucun utilisateur ne correspond aux filtres.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="activity-card">
+        <div class="table-head">
+          <h2>Derniers profils manipules</h2>
+          <span>Vue rapide</span>
+        </div>
+
+        <div class="activity-list">
+          @for (user of recentUsers(); track user.id) {
+            <button type="button" class="activity-item" (click)="startEdit(user)">
+              <div>
+                <strong>{{ user.fullName }}</strong>
+                <span>{{ user.email }}</span>
+              </div>
+              <small>{{ user.lastLogin }}</small>
+            </button>
+          } @empty {
+            <p class="empty-state">Aucun profil disponible.</p>
+          }
+        </div>
+      </article>
+    </div>
+
+  </div>
+
+  @if (userToDelete()) {
+    <div class="modal-backdrop" role="presentation">
+      <article class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-user-title">
+        <h2 id="delete-user-title">Confirmation</h2>
+        <p>Voulez-vous vraiment supprimer cet utilisateur ?</p>
+        <strong>{{ userToDelete()?.fullName }}</strong>
+
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" (click)="confirmDelete()">Confirmer</button>
+          <button type="button" class="secondary-btn" (click)="cancelDelete()">Annuler</button>
+        </div>
+      </article>
+    </div>
+  }
+</section>

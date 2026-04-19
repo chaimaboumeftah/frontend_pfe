@@ -1,0 +1,77 @@
+.settings-page {
+  display: grid;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.page-header,
+.setting-card {
+  padding: 1rem;
+}
+
+.page-header h1,
+.setting-card h2 {
+  margin: 0.4rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.1vw, 2.15rem);
+}
+
+.page-header p,
+.setting-card p,
+.setting-points span {
+  color: var(--uib-muted);
+  font-size: 0.94rem;
+}
+
+.settings-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.setting-card {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.setting-index {
+  width: fit-content;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(198, 7, 26, 0.08);
+  color: #c6071a;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+.setting-points {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.setting-points span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(24, 28, 35, 0.06);
+}
+
+.setting-card .primary-btn {
+  width: fit-content;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .setting-card .primary-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

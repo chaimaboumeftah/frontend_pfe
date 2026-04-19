@@ -1,0 +1,101 @@
+<section class="project-edit-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/projects" aria-label="Retour a la liste des projets">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Modifier le projet</h1>
+        <p>Mettez a jour les informations principales du projet en conservant son statut actuel.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="form-card">
+    @if (feedback) {
+      <p class="success-banner">{{ feedback }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    @if (isLoading) {
+      <p>Chargement du projet...</p>
+    } @else {
+      <form [formGroup]="projectForm" class="editor-grid" (ngSubmit)="saveProject()">
+        <label class="field">
+          <span>Nom du projet</span>
+          <input type="text" formControlName="name" placeholder="Ex. Portail credits" />
+          @if (hasError('name', 'required')) {
+            <small class="field-error">Le nom du projet est obligatoire.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Chef de projet</span>
+          <input type="text" formControlName="manager" placeholder="Nom du chef de projet" />
+          @if (hasError('manager', 'required')) {
+            <small class="field-error">Le chef de projet est obligatoire.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Type de projet</span>
+          <input type="text" formControlName="campaignNature" placeholder="Ex. Reglementaire, SI, business..." />
+        </label>
+
+        <label class="field">
+          <span>Filiale concernee</span>
+          <input type="text" formControlName="branchConcerned" placeholder="Ex. UIB" />
+        </label>
+
+        <label class="field">
+          <span>Projet local/regional/siege</span>
+          <input type="text" formControlName="projectScope" placeholder="Ex. Local, regional ou siege" />
+        </label>
+
+        <label class="field">
+          <span>Phase projet</span>
+          <select formControlName="projectPhase">
+            <option value="">Selectionner une phase</option>
+            @for (phase of projectPhaseOptions; track phase) {
+              <option [value]="phase">{{ phaseLabel(phase) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Date de debut</span>
+          <input type="date" formControlName="startDate" />
+          @if (hasError('startDate', 'required')) {
+            <small class="field-error">La date de debut est obligatoire.</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>Date de fin</span>
+          <input type="date" formControlName="targetDate" />
+        </label>
+
+        <label class="field full-span">
+          <span>Description</span>
+          <textarea formControlName="summary" rows="5" placeholder="Contexte, objectifs et resultat attendu"></textarea>
+          @if (hasError('summary', 'minlength')) {
+            <small class="field-error">La description doit contenir au moins 10 caracteres.</small>
+          }
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+          </button>
+          <button type="button" class="secondary-btn" (click)="cancelEdit()" [disabled]="isSubmitting">
+            Annuler
+          </button>
+        </div>
+      </form>
+    }
+  </article>
+</section>

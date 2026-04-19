@@ -1,0 +1,111 @@
+<section class="auth-shell simple-shell">
+  <div class="auth-card register-card">
+    <!-- Navigation retour : seulement une fleche pour revenir vers la page precedente. -->
+    <div class="auth-nav">
+      <a class="auth-nav-link auth-nav-link-back" routerLink="/login" aria-label="Retour a la connexion">
+        <span>&larr;</span>
+      </a>
+    </div>
+
+    <!-- En-tete principal de la page d'inscription. -->
+    <div class="auth-card-header">
+      <img src="uib-logo.svg" alt="UIB" />
+      <div>
+        <span class="eyebrow">Inscription</span>
+        <h2>Créer un compte</h2>
+      </div>
+    </div>
+
+    <p class="lead">
+      Creez votre compte pour acceder a la plateforme.
+    </p>
+
+    <!-- Formulaire d'inscription editable facilement champ par champ. -->
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        <span>Nom complet <small class="required-badge">Obligatoire</small></span>
+        <input type="text" formControlName="fullName" placeholder="Nom et prenom" />
+      </label>
+      @if (form.get('fullName')?.touched && form.get('fullName')?.hasError('required')) {
+        <p class="error-text">Le nom complet est obligatoire.</p>
+      }
+      @if (form.get('fullName')?.touched && form.get('fullName')?.hasError('minlength')) {
+        <p class="error-text">Le nom complet doit contenir au moins 4 caracteres.</p>
+      }
+
+      <label class="field">
+        <span>Email professionnel <small class="required-badge">Obligatoire</small></span>
+        <input type="email" formControlName="email" placeholder="exemple@email.com" />
+      </label>
+      <p class="hint-text">Format attendu : `exemple@email.com`</p>
+      @if (form.get('email')?.touched && form.get('email')?.hasError('required')) {
+        <p class="error-text">L'email est obligatoire.</p>
+      }
+      @if (form.get('email')?.touched && form.get('email')?.hasError('email')) {
+        <p class="error-text">Merci de saisir un email valide.</p>
+      }
+
+      <label class="field">
+        <span>Role <small class="required-badge">Obligatoire</small></span>
+        <input type="text" formControlName="role" placeholder="Admin ou chef de projet" />
+      </label>
+      @if (form.get('role')?.touched && form.get('role')?.invalid) {
+        <p class="error-text">Merci de saisir un role.</p>
+      }
+      @if (form.get('role')?.touched && form.get('role')?.hasError('minlength')) {
+        <p class="error-text">Le role doit contenir au moins 2 caracteres.</p>
+      }
+
+      <label class="field">
+        <span>Mot de passe <small class="required-badge">Obligatoire</small></span>
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+      </label>
+      <p class="hint-text">
+        8 caracteres minimum, avec majuscule, minuscule, chiffre et caractere special.
+      </p>
+      @if (form.get('password')?.touched && form.get('password')?.hasError('required')) {
+        <p class="error-text">Le mot de passe est obligatoire.</p>
+      }
+      @if (form.get('password')?.touched && form.get('password')?.hasError('minlength')) {
+        <p class="error-text">Le mot de passe doit contenir au moins 8 caracteres.</p>
+      }
+      @if (form.get('password')?.touched && form.get('password')?.hasError('pattern')) {
+        <p class="error-text">
+          Le mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractere special.
+        </p>
+      }
+
+      <label class="field">
+        <span>Confirmation du mot de passe <small class="required-badge">Obligatoire</small></span>
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+      </label>
+      @if (form.get('confirmPassword')?.touched && form.get('confirmPassword')?.hasError('required')) {
+        <p class="error-text">La confirmation du mot de passe est obligatoire.</p>
+      }
+
+      <label class="checkbox">
+        <input type="checkbox" [checked]="showPassword" (change)="showPassword = !showPassword" />
+        <span>Afficher le mot de passe</span>
+      </label>
+
+      @if (form.hasError('passwordMismatch') && form.touched) {
+        <p class="error-text">La confirmation du mot de passe ne correspond pas.</p>
+      }
+
+      @if (errorMessage) {
+        <p class="error-banner">{{ errorMessage }}</p>
+      }
+
+      @if (successMessage) {
+        <p class="success-banner">{{ successMessage }}</p>
+      }
+
+      <button class="primary-btn full-width" type="submit" [disabled]="loading">
+        {{ loading ? 'Creation en cours...' : 'Creer mon compte' }}
+      </button>
+    </form>
+
+    <!-- Lien secondaire pour revenir a la connexion classique. -->
+    <a class="inline-link" routerLink="/login">J'ai deja un compte</a>
+  </div>
+</section>

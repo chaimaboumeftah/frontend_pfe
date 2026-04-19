@@ -1,0 +1,42 @@
+<section class="alerts-page">
+  <article class="page-header">
+    <div class="header-top">
+      <button type="button" class="back-arrow" (click)="goBack()" aria-label="Retour a la page precedente">
+        <span aria-hidden="true">&larr;</span>
+      </button>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Alertes</h1>
+        <p>Consultez les alertes actives et retrouvez rapidement les projets a surveiller.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="alerts-card">
+    <div class="section-head">
+      <h2>Alertes actives</h2>
+      <span>{{ groupedAlerts().length }} alerte(s)</span>
+    </div>
+
+    @if (isLoading()) {
+      <p class="empty-copy">Chargement des alertes...</p>
+    } @else if (groupedAlerts().length) {
+      <div class="alerts-list">
+        @for (alert of groupedAlerts(); track alert.id) {
+          <article class="alert-row">
+            <div class="alert-main">
+              <strong>{{ projectLabel(alert.projectCode, alert.projectName) }}</strong>
+              <p>{{ alert.message }}</p>
+            </div>
+            <div class="alert-meta">
+              <span class="alert-level" [class]="levelClass(alert.level)">{{ levelLabel(alert.level) }}</span>
+              <span class="alert-date">{{ alert.createdAt || 'Date non disponible' }}</span>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="empty-copy">Aucune alerte active pour le moment.</p>
+    }
+  </article>
+</section>

@@ -1,0 +1,80 @@
+<section class="create-page">
+  <article class="create-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Formulaire de livrable</h1>
+      </div>
+    </div>
+
+    @if (feedback) {
+      <p class="success-banner">{{ feedback }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <div class="create-layout">
+      <form [formGroup]="deliverableForm" class="editor-grid" (ngSubmit)="saveDeliverable()">
+        <label class="field">
+          <span>Nom du livrable</span>
+          <input type="text" formControlName="name" placeholder="Ex: Charte projet" />
+        </label>
+
+        <label class="field">
+          <span>Type du livrable</span>
+          <select formControlName="type">
+            @for (type of typeOptions; track type) {
+              <option [value]="type">{{ typeLabel(type) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Phase associee</span>
+          <select formControlName="phase">
+            @for (phase of phaseOptions; track phase) {
+              <option [value]="phase">{{ phaseLabel(phase) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Realiser</span>
+          <select formControlName="required">
+            @for (required of requiredOptions; track required) {
+              <option [value]="required">{{ requirementLabel(required) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field full-span">
+          <span>Description</span>
+          <textarea formControlName="description" rows="5" placeholder="Description optionnelle"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+          <a class="secondary-btn" routerLink="/admin/deliverables">Annuler</a>
+          <button
+            type="button"
+            class="ghost-btn reset-btn"
+            (click)="deliverableForm.reset({ name: '', type: 'DOCUMENT', phase: 'OPPORTUNITE', required: 'YES', description: '' })"
+          >
+            Reinitialiser
+          </button>
+        </div>
+      </form>
+
+      <aside class="info-note">
+        <strong>Repere</strong>
+        <p><b>Oui</b> : le livrable est obligatoire.</p>
+        <p><b>Non</b> : le livrable est facultatif.</p>
+        <p><b>S/O</b> : sans objet pour certains projets ou contextes.</p>
+      </aside>
+    </div>
+  </article>
+</section>

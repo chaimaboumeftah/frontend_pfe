@@ -1,0 +1,103 @@
+/* Centre la carte d'inscription dans la page. */
+.simple-shell {
+  justify-items: center;
+}
+
+/* Taille specifique de la carte d'inscription. */
+.register-card {
+  width: min(100%, 620px);
+  max-width: 620px;
+  position: relative;
+  overflow: hidden;
+}
+
+.register-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(17, 17, 17, 0.03), transparent 30%);
+}
+
+/* Texte d'introduction sous le titre. */
+.lead {
+  color: var(--uib-muted);
+  margin: 0 0 1.2rem;
+}
+
+.required-badge {
+  margin-left: 0.35rem;
+  color: var(--uib-accent-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Version agrandie du bouton retour avec seulement la fleche. */
+.auth-nav-link-back {
+  inline-size: 4rem;
+  block-size: 4rem;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.auth-nav-link-back span {
+  font-size: 1.55rem;
+}
+
+/* Style du select role avec fleche personnalisee. */
+.select-shell {
+  position: relative;
+}
+
+.role-select {
+  appearance: none;
+  padding-right: 3.8rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%237a1017' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m3.5 6 4.5 4 4.5-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 1.4rem) center;
+  background-size: 1rem;
+}
+
+.select-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: #9aa0aa;
+  pointer-events: none;
+}
+
+.hint-text {
+  margin: -0.45rem 0 0.85rem;
+  color: var(--uib-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* Case a cocher pour afficher/masquer le mot de passe. */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.2rem 0 1rem;
+  color: var(--uib-muted);
+}
+
+.checkbox input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--uib-accent);
+}
+
+/* Lien secondaire en bas de la carte. */
+.inline-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color:rgb(169, 7, 7);
+  text-decoration: none;
+  font-size: medium;
+
+}

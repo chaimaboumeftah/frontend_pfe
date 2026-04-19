@@ -1,0 +1,172 @@
+<section class="project-create-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/projects" aria-label="Retour a la liste des projets">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Creer un projet</h1>
+        <p>Initialisez un nouveau projet avec ses informations essentielles de pilotage.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="form-card">
+    @if (feedback) {
+      <p class="success-banner">{{ feedback }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <form [formGroup]="projectForm" class="editor-grid" (ngSubmit)="createProject()">
+      <label class="field">
+        <span>Nom du projet</span>
+        <input type="text" formControlName="name" placeholder="Ex. Portail credits" />
+        @if (hasError('name', 'required')) {
+          <small class="field-error">Le nom du projet est obligatoire.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Chef de projet</span>
+        <input type="text" formControlName="manager" placeholder="Nom du chef de projet" />
+        @if (hasError('manager', 'required')) {
+          <small class="field-error">Le chef de projet est obligatoire.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Type de projet</span>
+        <input type="text" formControlName="campaignNature" placeholder="Ex. Reglementaire, SI, business..." />
+      </label>
+
+      <label class="field">
+        <span>Filiale concernee</span>
+        <input type="text" formControlName="branchConcerned" placeholder="Ex. UIB" />
+      </label>
+
+      <label class="field">
+        <span>Projet local/regional/siege</span>
+        <input type="text" formControlName="projectScope" placeholder="Ex. Local, regional ou siege" />
+      </label>
+
+      <label class="field">
+        <span>Phase projet</span>
+        <select formControlName="projectPhase">
+          <option value="">Selectionner une phase</option>
+          @for (phase of projectPhaseOptions; track phase) {
+            <option [value]="phase">{{ phaseLabel(phase) }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Date de debut</span>
+        <input type="date" formControlName="startDate" />
+        @if (hasError('startDate', 'required')) {
+          <small class="field-error">La date de debut est obligatoire.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Date de fin</span>
+        <input type="date" formControlName="targetDate" />
+      </label>
+
+      <label class="field full-span">
+        <span>Description</span>
+        <textarea formControlName="summary" rows="5" placeholder="Contexte, objectifs et resultat attendu"></textarea>
+        @if (hasError('summary', 'minlength')) {
+          <small class="field-error">La description doit contenir au moins 10 caracteres.</small>
+        }
+      </label>
+
+      <section class="deliverables-builder full-span">
+        <div class="builder-head">
+          <div>
+            <span class="builder-eyebrow">Livrables du projet</span>
+            <h2>Referentiel dynamique</h2>
+            <p>La structure des livrables suit automatiquement le parametrage admin. Vous pouvez preparer ici le statut initial et un commentaire de suivi.</p>
+          </div>
+          <button type="button" class="ghost-btn action-btn" (click)="toggleDeliverables()">
+            {{ showDeliverables() ? 'Masquer les livrables' : 'Ajouter les livrables' }}
+          </button>
+        </div>
+
+        @if (showDeliverables()) {
+          @if (deliverablesError) {
+            <p class="error-banner">{{ deliverablesError }}</p>
+          }
+
+          @if (deliverablesLoading) {
+            <p class="builder-loading">Chargement des livrables...</p>
+          } @else {
+            @if (deliverableDrafts().length) {
+              <section class="builder-sheet">
+                <div class="builder-sheet-shell">
+                  <div class="builder-side-title">Livrables</div>
+                  <div class="builder-main">
+                    @for (phase of deliverablePhaseOrder; track phase) {
+                      @if (draftsByPhase(phase).length) {
+                        <div class="phase-block">
+                          <div class="phase-head">
+                            <span class="phase-title">{{ phaseLabel(phase) }}</span>
+                            <span class="phase-count">{{ draftsByPhase(phase).length }} livrable(s)</span>
+                          </div>
+
+                          <div class="deliverables-stack">
+                            @for (deliverable of draftsByPhase(phase); track deliverable.livrableModeleId) {
+                              <article class="deliverable-row">
+                                <div class="deliverable-name-cell">
+                                  <h3>{{ deliverable.name }}</h3>
+                                  <p>{{ deliverable.type }} | Obligatoire : {{ requirementLabel(deliverable.required) }}</p>
+                                </div>
+
+                                <div class="deliverable-detail-cell">
+                                  <span class="detail-heading">Statut initial</span>
+                                  <select
+                                    class="inline-status-select"
+                                    [value]="deliverable.status"
+                                    (change)="updateDeliverableStatus(deliverable.livrableModeleId, $any($event.target).value)">
+                                    @for (status of deliverableStatusOptions; track status) {
+                                      <option [value]="status">{{ statusLabel(status) }}</option>
+                                    }
+                                  </select>
+                                </div>
+
+                                <div class="deliverable-detail-cell">
+                                  <span class="detail-heading">Commentaire</span>
+                                  <textarea
+                                    class="inline-comment-editor"
+                                    rows="3"
+                                    [value]="deliverable.comment"
+                                    (input)="updateDeliverableComment(deliverable.livrableModeleId, $any($event.target).value)"
+                                    placeholder="Observation de pilotage"></textarea>
+                                </div>
+                              </article>
+                            }
+                          </div>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              </section>
+            } @else {
+              <p class="builder-empty">Aucun livrable de reference n est disponible.</p>
+            }
+          }
+        }
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creation...' : 'Creer le projet' }}
+        </button>
+      </div>
+    </form>
+  </article>
+</section>

@@ -1,0 +1,71 @@
+<section class="profile-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/dashboard" aria-label="Retour au tableau de bord">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div class="header-main">
+        <span class="eyebrow">Compte connecte</span>
+        <h1>Mon profil</h1>
+        <p>Consultez les informations de votre session et vos acces dans la plateforme.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="profile-dashboard">
+    <article class="profile-card profile-card-main">
+      <div class="profile-portrait">
+        <div class="portrait-avatar">{{ initials() }}</div>
+      </div>
+
+      <div class="profile-main-copy">
+        <div class="profile-main-head">
+          <div>
+            <span class="profile-kicker">Mon profil</span>
+            <h2>{{ user()?.fullName }}</h2>
+          </div>
+          <div class="profile-meta">
+            <span>{{ roleLabel() }}</span>
+            <span>{{ user()?.department }}</span>
+          </div>
+        </div>
+
+        <div class="profile-info-list">
+          @for (item of contactItems(); track item.label) {
+            <div class="profile-info-row">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
+          }
+        </div>
+
+        <div class="profile-actions">
+          <a class="ghost-btn" routerLink="/dashboard">Retour dashboard</a>
+          <button type="button" class="primary-btn" (click)="logout()">Deconnexion</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile-card">
+      <div class="card-head">
+        <h3>Mes acces</h3>
+        <span class="card-chip">Session</span>
+      </div>
+
+      <div class="access-list">
+        @for (item of sessionItems(); track item.label) {
+          <div class="access-item">
+            <div>
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
+            <span class="access-pill" [class.access-pill--danger]="item.accent === 'danger'" [class.access-pill--success]="item.accent === 'success'">
+              {{ item.accent === 'success' ? 'OK' : item.accent === 'danger' ? 'Role' : 'UIB' }}
+            </span>
+          </div>
+        }
+      </div>
+    </article>
+
+  </section>
+</section>

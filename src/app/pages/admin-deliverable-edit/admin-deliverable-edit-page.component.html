@@ -1,0 +1,69 @@
+<section class="create-page">
+  <article class="create-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Modifier un livrable</h1>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <div class="create-layout">
+      <form [formGroup]="deliverableForm" class="editor-grid" (ngSubmit)="saveDeliverable()">
+        <label class="field">
+          <span>Nom du livrable</span>
+          <input type="text" formControlName="name" placeholder="Ex: Charte projet" />
+        </label>
+
+        <label class="field">
+          <span>Type du livrable</span>
+          <select formControlName="type">
+            @for (type of typeOptions; track type) {
+              <option [value]="type">{{ typeLabel(type) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Phase associee</span>
+          <select formControlName="phase">
+            @for (phase of phaseOptions; track phase) {
+              <option [value]="phase">{{ phaseLabel(phase) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Realiser</span>
+          <select formControlName="required">
+            @for (required of requiredOptions; track required) {
+              <option [value]="required">{{ requirementLabel(required) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field full-span">
+          <span>Description</span>
+          <textarea formControlName="description" rows="5" placeholder="Description optionnelle"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <a class="secondary-btn" routerLink="/admin/deliverables">Annuler</a>
+          <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+
+      <aside class="info-note">
+        <strong>Repere</strong>
+        <p><b>Oui</b> : le livrable reste obligatoire pour les projets concernes.</p>
+        <p><b>Non</b> : le livrable devient facultatif dans la base de reference.</p>
+        <p><b>S/O</b> : sans objet pour certains projets ou contextes.</p>
+      </aside>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,128 @@
+<section class="deliverables-page">
+  <article class="actions-card">
+    <div class="actions-card-head">
+      <div class="hero-copy">
+        <span class="eyebrow">Administration</span>
+        <h1>Configuration des livrables</h1>
+        <p>
+          Cette page permet de gerer les livrables attendus dans les projets, de les associer
+          aux phases et de standardiser la structure de reference.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="primary-btn" (click)="startCreate()">Ajouter un livrable</button>
+      </div>
+    </div>
+
+    <form [formGroup]="filtersForm" class="filters-grid">
+      <label class="field">
+        <span>Rechercher un livrable</span>
+        <input type="text" formControlName="search" placeholder="Nom ou description" />
+      </label>
+
+      <label class="field">
+        <span>Phase</span>
+        <select formControlName="phase">
+          <option value="ALL">Toutes</option>
+          @for (phase of phaseOptions; track phase) {
+            <option [value]="phase">{{ phaseLabel(phase) }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Type</span>
+        <select formControlName="type">
+          <option value="ALL">Tous</option>
+          @for (type of typeOptions; track type) {
+            <option [value]="type">{{ typeLabel(type) }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Realiser</span>
+        <select formControlName="required">
+          <option value="ALL">Tous</option>
+          @for (required of requiredOptions; track required) {
+            <option [value]="required">{{ requirementLabel(required) }}</option>
+          }
+        </select>
+      </label>
+    </form>
+  </article>
+
+  @if (feedback) {
+    <p class="success-banner">{{ feedback }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error-banner">{{ errorMessage }}</p>
+  }
+
+  <article class="table-card">
+    <div class="section-head">
+      <h2>Tableau des livrables configures</h2>
+      <span>{{ deliverables().length }} element(s)</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom du livrable</th>
+            <th>Type</th>
+            <th>Phase</th>
+            <th>Realiser</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading) {
+            <tr>
+              <td colspan="6" class="empty-state">Chargement des livrables...</td>
+            </tr>
+          } @else {
+            @for (item of deliverables(); track item.id) {
+              <tr>
+                <td>{{ item.id }}</td>
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ typeLabel(item.type) }}</td>
+                <td>{{ phaseLabel(item.phase) }}</td>
+                <td>{{ requirementLabel(item.required) }}</td>
+                <td class="actions">
+                  <div class="action-row">
+                    <button type="button" class="ghost-btn action-btn" (click)="showDetails(item)">Voir detail</button>
+                    <button type="button" class="ghost-btn action-btn" (click)="startEdit(item)">Modifier</button>
+                    <button type="button" class="danger-btn action-btn delete-btn" (click)="requestDelete(item)">Supprimer</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">Aucun livrable configure pour le moment.</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  @if (deliverableToDelete()) {
+    <div class="modal-backdrop" role="presentation">
+      <article class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <h2 id="delete-title">Confirmation</h2>
+        <p>Voulez-vous vraiment supprimer ce livrable ?</p>
+        <strong>{{ deliverableToDelete()?.name }}</strong>
+
+        <div class="modal-actions">
+          <button type="button" class="danger-btn" (click)="confirmDelete()">Confirmer</button>
+          <button type="button" class="secondary-btn" (click)="cancelDelete()">Annuler</button>
+        </div>
+      </article>
+    </div>
+  }
+</section>

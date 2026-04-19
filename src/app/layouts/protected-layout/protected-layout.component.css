@@ -1,0 +1,14 @@
+.protected-shell {
+  min-height: 100dvh;
+  padding: 1.25rem;
+}
+
+.protected-content {
+  margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  .protected-shell {
+    padding: 0.9rem;
+  }
+}

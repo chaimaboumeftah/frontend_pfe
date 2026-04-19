@@ -1,0 +1,284 @@
+<section class="project-deliverables-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" routerLink="/projects" aria-label="Retour aux projets">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div>
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Gestion des livrables des projets</h1>
+        <p>Recherchez un projet, retrouvez ses livrables et consultez leur suivi dans une fiche dediee.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="filters-card">
+    <div class="section-head">
+      <h2>Recherche</h2>
+      <span class="result-count">{{ filteredDeliverables().length }} livrable(s)</span>
+    </div>
+
+    <form [formGroup]="filtersForm" class="search-form-sheet">
+      <div class="search-sheet-banner">Projet</div>
+
+      <div class="search-sheet-grid">
+        <div class="search-sheet-column">
+          <div class="search-row">
+            <label class="search-label" for="projectId">Nom de projet</label>
+            <div class="search-control">
+              <select id="projectId" formControlName="projectId">
+                <option value="">Choisir un projet</option>
+                @for (project of allProjects(); track project.id) {
+                  <option [value]="project.id">{{ project.name }} - {{ project.code }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="codeProject">Code projet</label>
+            <div class="search-control">
+              <input id="codeProject" type="text" formControlName="codeProject" placeholder="Code projet" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="projectType">Type de projet</label>
+            <div class="search-control">
+              <input id="projectType" type="text" formControlName="projectType" placeholder="Reglementaire, SI, business, organisation..." />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="branchConcerned">Filiale concernee</label>
+            <div class="search-control">
+              <input id="branchConcerned" type="text" formControlName="branchConcerned" placeholder="Filiale concernee" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="projectManager">Nom du chef de projet</label>
+            <div class="search-control">
+              <input id="projectManager" type="text" formControlName="projectManager" placeholder="Chef de projet" />
+            </div>
+          </div>
+        </div>
+
+        <div class="search-sheet-column">
+          <div class="search-row">
+            <label class="search-label" for="projectScope">Projet local/regional/siege</label>
+            <div class="search-control">
+              <input id="projectScope" type="text" formControlName="projectScope" placeholder="Projet local, regional ou siege" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="phase">Phase projet</label>
+            <div class="search-control">
+              <select id="phase" formControlName="phase">
+                <option value="ALL">Toutes</option>
+                @for (phase of phaseOrder; track phase) {
+                  <option [value]="phase">{{ phaseLabel(phase) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="startDate">Date de debut</label>
+            <div class="search-control">
+              <input id="startDate" type="text" formControlName="startDate" placeholder="jj/mm/aaaa ou yyyy-mm-dd" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="search">Livrable</label>
+            <div class="search-control">
+              <input id="search" type="text" formControlName="search" placeholder="Nom, type ou commentaire" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="deliverableDate">Date livrables</label>
+            <div class="search-control">
+              <input id="deliverableDate" type="text" formControlName="deliverableDate" placeholder="11/10/2025 ou yyyy-mm-dd" />
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-label" for="status">Statut</label>
+            <div class="search-control">
+              <select id="status" formControlName="status">
+                <option value="ALL">Tous</option>
+                @for (status of statusOptions; track status) {
+                  <option [value]="status">{{ deliverableStatusLabel(status) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-actions-inline">
+        <button type="button" class="secondary-btn" (click)="resetFilters()">Reinitialiser</button>
+      </div>
+    </form>
+  </article>
+
+  @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+  }
+
+  @if (feedback()) {
+    <p class="success-banner">{{ feedback() }}</p>
+  }
+
+  @if (selectedProject(); as project) {
+    <article class="detail-sheet">
+      <div class="sheet-head">
+        <div>
+          <span class="eyebrow">Apercu</span>
+          <h2>{{ project.name }}</h2>
+        </div>
+      </div>
+
+      <section class="sheet-section">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Livrables</div>
+          <div class="section-main">
+            @if (deliverablesError()) {
+              <p class="error-banner">{{ deliverablesError() }}</p>
+            }
+
+            @if (isProjectsLoading()) {
+              <p class="section-loading">Chargement des projets...</p>
+            } @else if (isDeliverablesLoading()) {
+              <p class="section-loading">Chargement des livrables...</p>
+            } @else {
+              @for (group of deliverableGroups(); track group.phase) {
+                <div class="phase-block">
+                  <div class="phase-head">
+                    <span class="phase-title">{{ phaseLabel(group.phase) }}</span>
+                    <span class="phase-count">{{ group.items.length }} livrable(s)</span>
+                  </div>
+
+                  <div class="deliverables-stack">
+                    @for (deliverable of group.items; track deliverable.id) {
+                      <article class="deliverable-row">
+                        <div class="deliverable-name-cell">
+                          <h3>{{ deliverable.name }}</h3>
+                          <p>{{ deliverable.type }} | Obligatoire : {{ requiredLabel(deliverable.required) }}</p>
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Statut</span>
+                          <select
+                            class="inline-status-select"
+                            [class]="statusSelectClass(getPendingStatus(deliverable))"
+                            [value]="getPendingStatus(deliverable)"
+                            (change)="onDeliverableStatusChange(deliverable.id, $any($event.target).value)">
+                              @for (status of statusOptions; track status) {
+                              <option
+                                [value]="status"
+                                [selected]="getPendingStatus(deliverable) === status"
+                                [style.color]="status === 'OUI' ? '#1c603f' : status === 'NON' ? '#9e3c1f' : '#4d5563'">
+                                {{ deliverableStatusLabel(status) }}
+                              </option>
+                              }
+                          </select>
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Commentaire</span>
+                          @if (isCommentEditing(deliverable.id)) {
+                            <textarea
+                              class="inline-comment-editor"
+                              rows="3"
+                              [value]="getPendingComment(deliverable)"
+                              (input)="onDeliverableCommentChange(deliverable.id, $any($event.target).value)"
+                              placeholder="Ajouter ou modifier le commentaire"></textarea>
+                          } @else {
+                            <button
+                              type="button"
+                              class="comment-display-button"
+                              (click)="startCommentEdit(deliverable.id)">
+                              {{ deliverable.comment || 'Aucun commentaire renseigne.' }}
+                            </button>
+                          }
+                        </div>
+
+                        <div class="deliverable-detail-cell">
+                          <span class="detail-heading">Historique rapide</span>
+                          <p>Maj : {{ deliverable.updatedAt || 'Non disponible' }}</p>
+                          <p>Etat : {{ deliverableStatusLabel(deliverable.status) }}</p>
+                          <a
+                            class="tertiary-link"
+                            [routerLink]="['/projects/deliverables/history', project.id, deliverable.id]"
+                            [queryParams]="historyQueryParams()"
+                            [state]="historyNavigationState()"
+                          >
+                            Historique livrable
+                          </a>
+                        </div>
+
+                      </article>
+                    } @empty {
+                      <div class="empty-state">Aucun livrable pour cette phase.</div>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty-panel">Aucun livrable ne correspond a votre recherche pour ce projet.</div>
+              }
+
+              @if (deliverableGroups().length) {
+                <div class="deliverables-save-bar">
+                  <button
+                    type="button"
+                    class="secondary-btn deliverables-save-button"
+                    [disabled]="isSavingAll() || !hasPendingChanges()"
+                    (click)="saveAllDeliverables()">
+                    {{ isSavingAll() ? 'Mise a jour...' : 'Enregistrer' }}
+                  </button>
+                </div>
+              }
+
+              @if (historyDateLinks().length) {
+                <div class="history-links-panel">
+                  <div class="history-links-head">
+                    <strong>Historique</strong>
+                    <span>Acces rapide par date de modification</span>
+                  </div>
+                  <div class="history-links-list">
+                    @for (item of visibleHistoryDateLinks(); track item.deliverableId + '-' + item.updatedAt) {
+                      <a
+                        class="history-date-link"
+                        [routerLink]="['/projects/deliverables/history', project.id, item.deliverableId]"
+                        [queryParams]="{ historyDate: item.label }"
+                        [state]="historyNavigationState()"
+                      >
+                        {{ item.label }} - {{ item.deliverableCount }} livrable(s) modifie(s)
+                      </a>
+                    }
+                    @if (hasMoreHistoryDates()) {
+                      <button
+                        type="button"
+                        class="history-more-link"
+                        (click)="toggleHistoryDateLinks()">
+                        {{ showAllHistoryDates() ? 'Voir moins' : 'Voir plus' }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </section>
+    </article>
+  } @else {
+    <article class="detail-card">
+      <p>Choisissez un projet pour afficher ses livrables et lancer la recherche.</p>
+    </article>
+  }
+</section>

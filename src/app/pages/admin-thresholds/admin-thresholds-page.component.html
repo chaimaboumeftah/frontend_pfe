@@ -1,0 +1,114 @@
+<section class="thresholds-page">
+  <article class="page-header">
+    <div>
+      <div class="header-top">
+        <a class="back-arrow" routerLink="/admin/settings" aria-label="Retour au parametrage">
+          <span aria-hidden="true">&larr;</span>
+        </a>
+        <span class="eyebrow">Administration</span>
+      </div>
+      <h1>Parametrage des seuils</h1>
+      <p>
+        Cette page permet de definir les seuils utilises pour classer les projets selon
+        leur niveau de conformite.
+      </p>
+    </div>
+  </article>
+
+  <article class="info-card">
+    <h2>Zone d information</h2>
+    <p>
+      Cette interface permet de definir les seuils utilises pour classer les projets selon
+      leur niveau de conformite.
+    </p>
+
+    <div class="info-tags">
+      <span class="info-tag success">Seuil conforme</span>
+      <span class="info-tag watch">Seuil a surveiller</span>
+      <span class="info-tag danger">Seuil critique</span>
+    </div>
+
+    <p class="mapping-hint">
+      Synchronisation base : <strong>SEUIL_CONFORME</strong>,
+      <strong>SEUIL_A_SURVEILLER</strong> et <strong>SEUIL_CRITIQUE</strong>.
+    </p>
+  </article>
+
+  <article class="form-card">
+    <div class="section-head">
+      <h2>Configuration des seuils</h2>
+      <span>En pourcentage</span>
+    </div>
+
+    @if (feedback) {
+      <p class="success-banner">{{ feedback }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <form [formGroup]="thresholdsForm" class="editor-grid" (ngSubmit)="saveThresholds()">
+      <label class="field">
+        <span>Seuil conforme</span>
+        <div class="input-suffix">
+          <input type="number" min="0" max="100" formControlName="conform" />
+          <small>%</small>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>Seuil a surveiller</span>
+        <div class="input-suffix">
+          <input type="number" min="0" max="100" formControlName="watch" />
+          <small>%</small>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>Seuil critique</span>
+        <div class="input-suffix">
+          <input type="number" min="0" max="100" formControlName="critical" />
+          <small>%</small>
+        </div>
+      </label>
+
+      <article class="rule-card">
+        <strong>Regle de coherence</strong>
+        <p>Seuil conforme &gt; seuil a surveiller &gt; seuil critique.</p>
+      </article>
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  </article>
+
+  <article class="current-card">
+    <div class="section-head">
+      <h2>Configuration actuelle</h2>
+      <span>Vue rapide</span>
+    </div>
+
+    <div class="current-grid">
+      <div>
+        <span>Conforme</span>
+        <strong>{{ currentConfiguration().conform }}%</strong>
+      </div>
+      <div>
+        <span>A surveiller</span>
+        <strong>{{ currentConfiguration().watch }}%</strong>
+      </div>
+      <div>
+        <span>Critique</span>
+        <strong>{{ currentConfiguration().critical }}%</strong>
+      </div>
+    </div>
+
+    @if (currentConfiguration().updatedAt) {
+      <p class="updated-at">Derniere mise a jour : {{ currentConfiguration().updatedAt }}</p>
+    }
+  </article>
+</section>

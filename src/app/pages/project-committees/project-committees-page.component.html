@@ -1,0 +1,223 @@
+<section class="project-committees-page">
+  <article class="page-header">
+    <div class="header-top">
+      <a class="back-arrow" [routerLink]="['/projects', project()?.id || committees()?.projectId || projectId()]">
+        <span aria-hidden="true">&larr;</span>
+      </a>
+      <div class="header-main">
+        <span class="eyebrow">Pilotage des projets</span>
+        <h1>Comitologie du projet</h1>
+        <p>Suivez la conformite des comites COPRO et COPIL, les echeances et les alertes techniques.</p>
+      </div>
+    </div>
+  </article>
+
+  @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+  }
+
+  @if (committeesError()) {
+    <p class="error-banner">{{ committeesError() }}</p>
+  }
+
+  @if (isProjectLoading() || isCommitteesLoading()) {
+    <article class="detail-card">
+      <p>Chargement de la comitologie...</p>
+    </article>
+  } @else if (!projectId()) {
+    <article class="detail-sheet">
+      <section class="sheet-section sheet-section--search">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Projet</div>
+          <div class="section-main">
+            <div class="project-search-panel">
+              <div class="project-search-box">
+                <label class="project-search-label" for="projectSearch">Recherche projet</label>
+                <div class="project-search-inline">
+                  <div class="project-search-field">
+                    <input
+                      id="projectSearch"
+                      type="text"
+                      list="projectSuggestions"
+                      class="project-search-input"
+                      [ngModel]="searchTerm()"
+                      (ngModelChange)="updateSearchTerm($event)"
+                      (keydown.enter)="searchProjectCommittee()"
+                      placeholder="Chercher par nom du projet" />
+                  </div>
+                  <button
+                    type="button"
+                    class="primary-btn project-search-button"
+                    [disabled]="isProjectsListLoading()"
+                    (click)="searchProjectCommittee()">
+                    Rechercher
+                  </button>
+                </div>
+                @if (isProjectsListLoading()) {
+                  <p class="empty-copy">Chargement des projets...</p>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  } @else if (committees(); as overview) {
+    <article class="detail-sheet">
+      <section class="sheet-section sheet-section--search">
+        <div class="sheet-section-shell">
+          <div class="section-side-title">Projet</div>
+          <div class="section-main">
+            <div class="project-search-panel">
+              <div class="project-search-box">
+                <label class="project-search-label" for="projectSearch">Recherche projet</label>
+                <div class="project-search-inline">
+                  <div class="project-search-field">
+                    <input
+                      id="projectSearch"
+                      type="text"
+                      list="projectSuggestions"
+                      class="project-search-input"
+                      [ngModel]="searchTerm()"
+                      (ngModelChange)="updateSearchTerm($event)"
+                      (keydown.enter)="searchProjectCommittee()"
+                      placeholder="Chercher par nom du projet" />
+                  </div>
+                  <button
+                    type="button"
+                    class="primary-btn project-search-button"
+                    [disabled]="isProjectsListLoading()"
+                    (click)="searchProjectCommittee()">
+                    Rechercher
+                  </button>
+                </div>
+                @if (isProjectsListLoading()) {
+                  <p class="empty-copy">Chargement des projets...</p>
+                }
+              </div>
+
+              <div class="project-meta-grid">
+                <div class="project-info-item">
+                  <span>Projet selectionne</span>
+                  <strong>{{ projectDisplayName() }}</strong>
+                </div>
+                <div class="project-info-item">
+                  <span>Chemin detecte</span>
+                  <strong>{{ overview.detectedPath || 'Non detecte' }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="top-score-section">
+        <article class="score-card score-card--top" [class]="scoreTone(overview.globalScore)">
+          <span class="eyebrow">Score</span>
+          <h2>Score global comitologie</h2>
+          <strong>{{ scoreLabel(overview.globalScore) }}</strong>
+          <div class="score-meta">
+            <span>
+              Conformite : <b>{{ statusLabel(overview.conformityStatus) }}</b>
+            </span>
+            <span>
+              Risque : <b>{{ riskLabel(overview.riskLevel) }}</b>
+            </span>
+          </div>
+        </article>
+      </section>
+
+      <section class="cards-grid">
+        @for (committee of cards(); track trackCommittee($index, committee)) {
+          <article class="committee-card">
+            <div class="committee-card-head">
+              <div>
+                <span class="eyebrow">{{ committee.label }}</span>
+                <h2>{{ committee.label }}</h2>
+              </div>
+              <span class="status-badge" [class]="statusClass(committee.status)">
+                {{ statusLabel(committee.status) }}
+              </span>
+            </div>
+
+            <div class="committee-metrics">
+              <div class="metric-item">
+                <span>Frequence</span>
+                <strong>{{ frequencyLabel(committee.frequencyDays) }}</strong>
+              </div>
+              <div class="metric-item">
+                <span>Dernier comite</span>
+                <strong>{{ dateLabel(committee.lastCommitteeDate) }}</strong>
+              </div>
+              <div class="metric-item">
+                <span>DDL</span>
+                <strong>{{ dateLabel(committee.dueDate) }}</strong>
+              </div>
+              <div class="metric-item">
+                <span>Jours depuis dernier</span>
+                <strong>{{ numericLabel(committee.daysSinceLast) }}</strong>
+              </div>
+              <div class="metric-item">
+                <span>Jours de retard</span>
+                <strong>{{ numericLabel(committee.overdueDays) }}</strong>
+              </div>
+              <div class="metric-item metric-item--score" [class]="scoreTone(committee.score)">
+                <span>Score {{ committee.label }}</span>
+                <strong>{{ scoreLabel(committee.score) }}</strong>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+
+      <section class="bottom-grid bottom-grid--single">
+        <article class="alerts-card">
+          <span class="eyebrow">Alertes</span>
+          <h2>Alertes et erreurs techniques</h2>
+
+          @if (mergedAlerts().length || mergedTechnicalErrors().length) {
+            <div class="alerts-columns">
+              <div class="alerts-block">
+                <h3>Alertes metier</h3>
+                @if (mergedAlerts().length) {
+                  <ul>
+                    @for (alert of mergedAlerts(); track alert) {
+                      <li>{{ alert }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="empty-copy">Aucune alerte metier.</p>
+                }
+              </div>
+
+              <div class="alerts-block">
+                <h3>Erreurs techniques</h3>
+                @if (mergedTechnicalErrors().length) {
+                  <ul>
+                    @for (error of mergedTechnicalErrors(); track error) {
+                      <li>{{ error }}</li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="empty-copy">Aucune erreur technique.</p>
+                }
+              </div>
+            </div>
+          } @else {
+            <p class="empty-copy">Aucune alerte ni erreur technique.</p>
+          }
+        </article>
+      </section>
+    </article>
+  } @else {
+    <article class="detail-card">
+      <p>Aucune donnee de comitologie disponible pour ce projet.</p>
+    </article>
+  }
+
+  <datalist id="projectSuggestions">
+    @for (item of visibleSuggestedProjects(); track item.id) {
+      <option [value]="item.name">{{ item.code }}</option>
+    }
+  </datalist>
+</section>

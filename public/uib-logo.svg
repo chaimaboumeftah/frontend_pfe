@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
+  <title id="title">Logo UIB</title>
+  <desc id="desc">Logo UIB simplifie avec partie rouge, partie noire et trait blanc.</desc>
+  <rect x="0" y="0" width="220" height="110" fill="#e50624"/>
+  <rect x="0" y="110" width="220" height="110" fill="#050505"/>
+  <rect x="50" y="98" width="114" height="14" fill="#ffffff"/>
+</svg>

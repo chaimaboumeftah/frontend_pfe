@@ -1,0 +1,119 @@
+.detail-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.detail-card {
+  width: 100%;
+  border-radius: 28px;
+  padding: 1.4rem;
+  border: 1px solid var(--uib-border);
+  background:
+    radial-gradient(circle at top right, rgba(198, 7, 26, 0.08), transparent 32%),
+    rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 42px rgba(113, 37, 43, 0.08);
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.header-main {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.back-arrow {
+  border: none;
+  background: transparent;
+  color: var(--uib-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0.1rem 0;
+  cursor: pointer;
+}
+
+.header-main h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+}
+
+.content-card {
+  margin-top: 1.25rem;
+  border-radius: 24px;
+  border: 1px solid var(--uib-border);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 1.25rem;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+}
+
+.section-head p {
+  margin: 0.45rem 0 0;
+  color: var(--uib-muted);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.info-item {
+  border-radius: 20px;
+  border: 1px solid var(--uib-border);
+  background: rgba(255, 255, 255, 0.94);
+  padding: 1rem 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.info-item span {
+  color: var(--uib-muted);
+  font-size: 0.95rem;
+}
+
+.info-item strong {
+  color: var(--uib-ink);
+  font-size: 1.05rem;
+}
+
+.info-item p {
+  margin: 0;
+  color: var(--uib-ink);
+  line-height: 1.65;
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--uib-muted);
+}
+
+@media (max-width: 760px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-head {
+    flex-direction: column;
+  }
+}
